@@ -1,0 +1,136 @@
+# Topics MQTT - Station Météo Connectée
+# ========================================
+
+## Configuration Broker MQTT (Parcours A)
+Host: captain.dev0.pandor.cloud
+Port: 1884
+Auth: aucune
+
+## Topics définis
+# ----------------
+
+### 1. Publication des données de la station
+Topic: meteo/station/data
+Direction: ESP32 → Broker → Bridge
+Fréquence: Toutes les 2 secondes minimum
+Format: JSON
+
+Exemple de message:
+{
+  "temperature": 23.5,
+  "humidity": 65.2,
+  "unit": "C",
+  "timestamp": 1738252800,
+  "mode": "simulation"
+}
+
+Champs:
+- temperature (float): Température mesurée dans l'unité spécifiée
+- humidity (float): Humidité relative en %
+- unit (string): "C" pour Celsius ou "F" pour Fahrenheit
+- timestamp (int): Unix timestamp en secondes
+- mode (string): "simulation" ou "real" (indique si DHT22 physique utilisé)
+
+
+### 2. [BONUS] Commande de changement d'unité
+Topic: meteo/station/command
+Direction: Frontend → Bridge → Broker → ESP32
+Format: JSON
+
+Exemple de message:
+{
+  "command": "set_unit",
+  "value": "F"
+}
+
+Champs:
+- command (string): Type de commande ("set_unit")
+- value (string): "C" ou "F"
+
+
+### 3. [OPTIONNEL] Status de la station
+Topic: meteo/station/status
+Direction: ESP32 → Broker → Bridge
+Fréquence: À la connexion et toutes les 30 secondes
+Format: JSON
+
+Exemple de message:
+{
+  "online": true,
+  "wifi_rssi": -65,
+  "uptime": 12345,
+  "sensor_connected": false
+}
+
+Champs:
+- online (bool): Station en ligne
+- wifi_rssi (int): Force du signal WiFi en dBm
+- uptime (int): Temps de fonctionnement en secondes
+- sensor_connected (bool): DHT22 physique détecté
+
+
+## Notes d'implémentation
+# -------------------------
+
+### ESP32:
+- S'abonner à: meteo/station/command (si bonus implémenté)
+- Publier sur: meteo/station/data (obligatoire)
+- Publier sur: meteo/station/status (optionnel)
+
+### Bridge WebSocket:
+- S'abonner à: meteo/station/data (obligatoire)
+- S'abonner à: meteo/station/status (optionnel)
+- Publier sur: meteo/station/command (si bonus implémenté)
+
+### Frontend:
+- Écouter WebSocket pour recevoir les données
+- Envoyer via WebSocket pour changer l'unité (bonus)
+
+
+## Exemples de code
+# ------------------
+
+### Arduino (ESP32) - Publication:
+/*
+StaticJsonDocument<256> doc;
+doc["temperature"] = temperature;
+doc["humidity"] = humidity;
+doc["unit"] = (isCelsius) ? "C" : "F";
+doc["timestamp"] = time(nullptr);
+doc["mode"] = "simulation";
+
+char buffer[256];
+serializeJson(doc, buffer);
+client.publish("meteo/station/data", buffer);
+*/
+
+### Arduino (ESP32) - Réception commande:
+/*
+void callback(char* topic, byte* payload, unsigned int length) {
+  StaticJsonDocument<128> doc;
+  deserializeJson(doc, payload, length);
+  
+  if (strcmp(doc["command"], "set_unit") == 0) {
+    const char* unit = doc["value"];
+    if (strcmp(unit, "C") == 0) {
+      isCelsius = true;
+    } else if (strcmp(unit, "F") == 0) {
+      isCelsius = false;
+    }
+  }
+}
+*/
+
+### Node.js (Bridge) - Réception MQTT:
+/*
+mqttClient.subscribe('meteo/station/data');
+mqttClient.on('message', (topic, message) => {
+  if (topic === 'meteo/station/data') {
+    const data = JSON.parse(message.toString());
+    // Transférer via WebSocket aux clients
+    wss.clients.forEach(client => {
+      client.send(JSON.stringify(data));
+    });
+  }
+});
+*/

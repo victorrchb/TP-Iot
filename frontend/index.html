@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Station Météo Connectée</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <header>
+            <h1>🌡️ Station Météo Connectée</h1>
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Déconnecté</span>
+            </div>
+        </header>
+
+        <!-- Affichage principal des données -->
+        <main>
+            <!-- Carte Température -->
+            <div class="card temperature-card">
+                <div class="card-header">
+                    <h2>Température</h2>
+                    <span class="icon">🌡️</span>
+                </div>
+                <div class="card-content">
+                    <div class="value-display">
+                        <span class="value" id="temperature">--</span>
+                        <span class="unit" id="tempUnit">°C</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte Humidité -->
+            <div class="card humidity-card">
+                <div class="card-header">
+                    <h2>Humidité</h2>
+                    <span class="icon">💧</span>
+                </div>
+                <div class="card-content">
+                    <div class="value-display">
+                        <span class="value" id="humidity">--</span>
+                        <span class="unit">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contrôles (Bonus) -->
+            <div class="card controls-card">
+                <div class="card-header">
+                    <h2>Contrôles</h2>
+                    <span class="icon">🎛️</span>
+                </div>
+                <div class="card-content">
+                    <div class="unit-toggle">
+                        <button class="btn-unit active" id="btnCelsius" data-unit="C">
+                            Celsius (°C)
+                        </button>
+                        <button class="btn-unit" id="btnFahrenheit" data-unit="F">
+                            Fahrenheit (°F)
+                        </button>
+                    </div>
+                    <p class="info-text">
+                        <small>💡 Vous pouvez aussi utiliser le bouton physique sur l'ESP32</small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Informations système -->
+            <div class="card info-card">
+                <div class="card-header">
+                    <h2>Informations</h2>
+                    <span class="icon">ℹ️</span>
+                </div>
+                <div class="card-content">
+                    <div class="info-row">
+                        <span class="info-label">Mode :</span>
+                        <span class="info-value" id="mode">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Unité actuelle :</span>
+                        <span class="info-value" id="currentUnit">--</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Dernière mise à jour :</span>
+                        <span class="info-value" id="lastUpdate">--</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Pied de page -->
+        <footer>
+            <p>Station Météo - HETIC WEB3 © 2026</p>
+        </footer>
+    </div>
+
+    <!-- Script JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
